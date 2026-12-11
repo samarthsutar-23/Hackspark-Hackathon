@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # QueueSense AI — Smart Queue Prediction & Virtual Token Management Platform
 
 A full-stack, AI-powered queue prediction, virtual token booking, and real-time queue orchestration platform.
@@ -63,3 +64,7 @@ Password for all demo accounts: `Demo@1234`
 - **User:** `user@queuesense.ai`
 - **Staff:** `staff@queuesense.ai`
 - **Admin:** `admin@queuesense.ai`
+=======
+# Hackspark-Hackathon
+This repository for AI based queue Management project
+>>>>>>> 8bae3cd961268e33e5db0e0f780ee5ed5d1fc321
