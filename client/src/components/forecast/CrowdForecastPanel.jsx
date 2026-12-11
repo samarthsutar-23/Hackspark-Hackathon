@@ -57,7 +57,7 @@ export function CrowdForecastPanel({
   const bestWindow = forecast?.best_time_to_visit;
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+    <div className="animate-fade-up relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm shadow-indigo-950/5"><div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-slate-900">
@@ -84,7 +84,7 @@ export function CrowdForecastPanel({
                 }}
                 className={`rounded-md px-2.5 py-1 transition-colors ${
                   !targetDate && range === tab.id
-                    ? 'bg-white text-slate-900 shadow-xs'
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -106,18 +106,18 @@ export function CrowdForecastPanel({
       </div>
 
       {bestWindow && range !== 'weekly' ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white">
-          <span className="flex items-center gap-1.5">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 relative overflow-hidden rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-4 py-3 text-xs font-semibold text-white shadow-md shadow-emerald-500/25"><span className="pattern-diagonal pointer-events-none absolute inset-0" />
+          <span className="relative flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5" />
             Least Crowded Window: {bestWindow.label}
           </span>
-          <span>Est. {bestWindow.expected_wait_minutes} min wait</span>
+          <span className="relative">Est. {bestWindow.expected_wait_minutes} min wait</span>
         </div>
       ) : null}
 
       <div className="mt-5 h-56 w-full">
         {loading ? (
-          <div className="h-full w-full animate-pulse rounded-xl bg-slate-100" />
+          <div className="shimmer h-full w-full rounded-xl" />
         ) : range === 'weekly' && !targetDate ? (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -136,6 +136,7 @@ export function CrowdForecastPanel({
                 tick={{ fontSize: 11, fill: '#94a3b8' }}
               />
               <Tooltip
+                cursor={{ fill: "rgba(99,102,241,0.08)" }}
                 formatter={(val) => [`${val} min avg wait`, 'Expected Wait']}
                 contentStyle={{
                   borderRadius: '12px',
@@ -143,7 +144,7 @@ export function CrowdForecastPanel({
                   fontSize: '12px',
                 }}
               />
-              <Bar dataKey="avgWaitMinutes" radius={[8, 8, 4, 4]} maxBarSize={32}>
+              <Bar dataKey="avgWaitMinutes" radius={[10, 10, 4, 4]} maxBarSize={32} background={{ fill: '#f1f5f9', radius: 10 }}>
                 <LabelList
                   dataKey="avgWaitMinutes"
                   position="top"
@@ -189,8 +190,9 @@ export function CrowdForecastPanel({
               />
               <Bar
                 dataKey="expected_wait_minutes"
-                radius={[8, 8, 4, 4]}
+                radius={[10, 10, 4, 4]}
                 maxBarSize={24}
+                background={{ fill: '#f1f5f9', radius: 10 }}
               >
                 <LabelList
                   dataKey="expected_wait_minutes"

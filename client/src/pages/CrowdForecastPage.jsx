@@ -4,6 +4,7 @@ import { CrowdForecastPanel } from '../components/forecast/CrowdForecastPanel';
 import { Badge } from '../components/ui/Badge';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { PageHeader } from '../components/ui/PageHeader';
+import { Select } from '../components/ui/Select';
 import { aiApi, venuesApi } from '../services/apiClient';
 
 export function CrowdForecastPage() {
@@ -35,17 +36,13 @@ export function CrowdForecastPage() {
         title="AI-Powered Crowd Forecast"
         description="Explore hourly and weekly queue load predictions to pick the lowest-wait arrival window."
         actions={
-          <select
+          <Select
+            tone="dark"
+            ariaLabel="Select venue"
             value={selectedVenueId}
-            onChange={(e) => setSelectedVenueId(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 shadow-xs focus:border-indigo-500 focus:outline-none"
-          >
-            {venues.map((v) => (
-              <option key={v._id} value={v._id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
+            onChange={setSelectedVenueId}
+            options={venues.map((v) => ({ value: v._id, label: v.name }))}
+          />
         }
       />
 

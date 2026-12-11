@@ -9,7 +9,7 @@ const VARIANT_CLASSES = {
 export function Badge({ children, variant = 'neutral', className = '' }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-transform hover:scale-105 ${
         VARIANT_CLASSES[variant] || VARIANT_CLASSES.neutral
       } ${className}`}
     >

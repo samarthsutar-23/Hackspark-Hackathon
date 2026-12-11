@@ -17,6 +17,8 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -32,6 +34,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent, CardHeader } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
+import { Select } from '../../components/ui/Select';
 import { StatCard } from '../../components/ui/StatCard';
 import { useAuth } from '../../context/AuthContext';
 import { adminApi, aiApi, queueApi } from '../../services/apiClient';
@@ -256,20 +259,16 @@ export function AdminDashboardPage() {
         description="Real-time queue orchestration, counter control, and AI performance telemetry."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <Select
+              tone="dark"
+              ariaLabel="Select venue"
               value={selectedVenueId}
-              onChange={(e) => {
-                setSelectedVenueId(e.target.value);
+              onChange={(id) => {
+                setSelectedVenueId(id);
                 setSelectedCounterId('');
               }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-xs focus:border-indigo-500 focus:outline-none"
-            >
-              {venues.map((v) => (
-                <option key={v._id} value={v._id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
+              options={venues.map((v) => ({ value: v._id, label: v.name }))}
+            />
             <Button
               variant="secondary"
               size="sm"
@@ -329,7 +328,7 @@ export function AdminDashboardPage() {
       </div>
 
       {/* Section Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="glass inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200 p-1.5 shadow-sm">
         {[
           { id: 'queue', label: 'Queue Management' },
           { id: 'analytics', label: 'Analytics & AI Performance' },
@@ -339,10 +338,10 @@ export function AdminDashboardPage() {
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+            className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-200 ${
               tab === item.id
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:bg-slate-100'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30'
+                : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
             }`}
           >
             {item.label}
@@ -386,7 +385,7 @@ export function AdminDashboardPage() {
                 {queueData.counters.map((c) => (
                   <div
                     key={c._id}
-                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
+                    className="hover-lift flex items-center gap-2 rounded-xl border border-slate-200 bg-gradient-to-br from-white to-indigo-50/60 px-3 py-2 text-xs"
                   >
                     <span className="font-semibold text-slate-800">
                       {c.name}
@@ -420,7 +419,7 @@ export function AdminDashboardPage() {
 
               <div className="overflow-x-auto rounded-xl border border-slate-200">
                 <table className="min-w-full divide-y divide-slate-100 text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500">
+                  <thead className="bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-900/70">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Token</th>
                       <th className="px-4 py-3 font-semibold">Customer</th>
@@ -443,7 +442,7 @@ export function AdminDashboardPage() {
                       </tr>
                     ) : (
                       queueData.tokens.map((t) => (
-                        <tr key={t._id} className="hover:bg-slate-50/70">
+                        <tr key={t._id} className="transition-colors hover:bg-indigo-50/50">
                           <td className="px-4 py-3 font-bold text-slate-900">
                             {t.tokenNumber}
                           </td>
@@ -528,22 +527,32 @@ export function AdminDashboardPage() {
             <CardContent className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={analytics?.hourlyTrends || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                  <defs>
+                    <linearGradient id="gVisitors" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#818cf8" />
+                      <stop offset="100%" stopColor="#4f46e5" />
+                    </linearGradient>
+                    <linearGradient id="gWait" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#6ee7b7" />
+                      <stop offset="100%" stopColor="#059669" />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
+                  <Tooltip cursor={{ fill: "rgba(99,102,241,0.06)" }} contentStyle={{ borderRadius: 12, borderColor: "#e0e7ff", fontSize: 12, boxShadow: "0 10px 30px -10px rgba(79,70,229,.3)" }} />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
                   <Bar
                     dataKey="visitors"
                     name="Visitors"
-                    fill="#6366f1"
-                    radius={[6, 6, 0, 0]}
+                    fill="url(#gVisitors)"
+                    radius={[8, 8, 0, 0]}
                   />
                   <Bar
                     dataKey="actualWait"
                     name="Avg Actual Wait (m)"
-                    fill="#10b981"
-                    radius={[6, 6, 0, 0]}
+                    fill="url(#gWait)"
+                    radius={[8, 8, 0, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -557,27 +566,42 @@ export function AdminDashboardPage() {
             />
             <CardContent className="h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={analytics?.predVsActual || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <AreaChart data={analytics?.predVsActual || []}>
+                  <defs>
+                    <linearGradient id="gPred" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#6366f1" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="gAct" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                   <XAxis dataKey="sample" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
+                  <Tooltip contentStyle={{ borderRadius: 12, borderColor: "#e0e7ff", fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="predicted"
                     name="Predicted (m)"
                     stroke="#6366f1"
-                    strokeWidth={2}
+                    strokeWidth={2.5}
+                    fill="url(#gPred)"
+                    activeDot={{ r: 5 }}
                   />
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="actual"
                     name="Actual (m)"
                     stroke="#10b981"
-                    strokeWidth={2}
+                    strokeWidth={2.5}
+                    strokeDasharray="5 4"
+                    fill="url(#gAct)"
+                    activeDot={{ r: 5 }}
                   />
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
@@ -598,9 +622,9 @@ export function AdminDashboardPage() {
                       {c.handledTokens} handled ({c.utilizationPct}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100 ring-1 ring-inset ring-slate-200/70">
                     <div
-                      className="h-full rounded-full bg-indigo-600"
+                      className="animate-grow-x pattern-diagonal h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 shadow-[0_0_12px_rgba(99,102,241,.5)]"
                       style={{ width: `${c.utilizationPct}%` }}
                     />
                   </div>
@@ -627,7 +651,7 @@ export function AdminDashboardPage() {
               }
             />
             <CardContent className="space-y-3 text-xs">
-              <div className="grid grid-cols-3 gap-3 rounded-xl bg-slate-50 p-4 text-center">
+              <div className="grid grid-cols-3 gap-3 rounded-xl bg-gradient-to-br from-indigo-50 to-violet-50 p-4 text-center [&>div]:rounded-lg [&>div]:bg-white/80 [&>div]:py-2 [&>div]:shadow-sm [&>div]:transition-transform [&>div:hover]:-translate-y-1">
                 <div>
                   <p className="text-slate-400">MAE</p>
                   <p className="mt-1 text-lg font-bold text-slate-900">

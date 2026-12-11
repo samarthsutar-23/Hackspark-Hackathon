@@ -4,6 +4,7 @@ import {
   RefreshCw,
   Search,
   Ticket,
+  X,
   XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -100,25 +101,58 @@ export function MyTokensPage() {
         description="Manage active queue bookings, open live trackers, or review booking history."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <form onSubmit={handleLookup} className="flex items-center gap-1.5">
-              <input
-                type="text"
-                value={lookup}
-                onChange={(e) => setLookup(e.target.value)}
-                placeholder="Find #A-042..."
-                className="w-36 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
-              />
-              <Button type="submit" size="sm" variant="secondary">
-                <Search className="h-3.5 w-3.5" />
-                Track
-              </Button>
-            </form>
             <Button size="sm" onClick={() => openBooking(null)}>
               Book Virtual Token
             </Button>
           </div>
         }
       />
+
+      {/* Token search - always visible, full width */}
+      <form
+        onSubmit={handleLookup}
+        role="search"
+        className="animate-fade-up relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-md shadow-indigo-500/5 sm:p-5"
+      >
+        <div className="pattern-dots pointer-events-none absolute -right-6 -top-6 h-28 w-40 opacity-40" />
+        <label
+          htmlFor="token-search"
+          className="relative text-sm font-semibold text-slate-900"
+        >
+          Find a token
+        </label>
+        <p className="relative text-xs text-slate-500">
+          Enter a token number to open its live tracker, e.g. #A-042
+        </p>
+        <div className="relative mt-3 flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-1 items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3.5 shadow-sm transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-100">
+            <Search className="h-4 w-4 shrink-0 text-slate-400" />
+            <input
+              id="token-search"
+              type="text"
+              value={lookup}
+              onChange={(e) => setLookup(e.target.value)}
+              placeholder="Search token number (e.g. #A-042)"
+              autoComplete="off"
+              className="w-full bg-transparent py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            />
+            {lookup ? (
+              <button
+                type="button"
+                onClick={() => setLookup('')}
+                aria-label="Clear search"
+                className="rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : null}
+          </div>
+          <Button type="submit" size="lg" disabled={!lookup.trim()}>
+            <Search className="h-4 w-4" />
+            Track Token
+          </Button>
+        </div>
+      </form>
 
       {error ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
@@ -132,7 +166,7 @@ export function MyTokensPage() {
         </h2>
 
         {loading ? (
-          <div className="h-36 animate-pulse rounded-2xl bg-white/80" />
+          <div className="shimmer h-36 rounded-2xl" />
         ) : activeTokens.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-8 text-center">
             <Ticket className="mx-auto h-8 w-8 text-slate-400" />
@@ -148,10 +182,11 @@ export function MyTokensPage() {
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
-            {activeTokens.map((t) => (
+            {activeTokens.map((t, i) => (
               <div
                 key={t._id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                style={{ '--i': i }}
+                className="animate-fade-up stagger hover-lift flex flex-col justify-between rounded-2xl border border-l-4 border-slate-200 border-l-violet-500 bg-white p-5 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -171,7 +206,7 @@ export function MyTokensPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-indigo-50 px-3 py-2 text-right">
+                  <div className="rounded-xl bg-gradient-to-br from-indigo-50 to-violet-100 px-3 py-2 text-right shadow-inner">
                     <p className="text-[10px] font-medium uppercase text-indigo-600">
                       Est. Wait
                     </p>
@@ -221,7 +256,7 @@ export function MyTokensPage() {
           </h2>
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <table className="min-w-full divide-y divide-slate-100 text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500">
+              <thead className="bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-900/70">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Token</th>
                   <th className="px-4 py-3 font-semibold">Venue</th>
@@ -232,7 +267,7 @@ export function MyTokensPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {pastTokens.map((t) => (
-                  <tr key={t._id} className="hover:bg-slate-50/70">
+                  <tr key={t._id} className="transition-colors hover:bg-violet-50/50">
                     <td className="px-4 py-3 font-semibold text-slate-900">
                       {t.tokenNumber}
                     </td>

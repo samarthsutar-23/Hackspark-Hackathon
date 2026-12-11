@@ -3,6 +3,7 @@ import {
   Clock,
   GraduationCap,
   Landmark,
+  LayoutGrid,
   MapPin,
   Search,
   Sparkles,
@@ -11,8 +12,9 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { Line, LineChart, ResponsiveContainer } from 'recharts';
+import { Area, AreaChart, ResponsiveContainer } from 'recharts';
 import { Button } from '../components/ui/Button';
+import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { venuesApi } from '../services/apiClient';
 import { socket } from '../services/socketClient';
 
@@ -25,6 +27,14 @@ const CATEGORIES = [
 ];
 
 const TRAVEL_OPTIONS = [10, 15, 20, 25, 30, 45];
+
+const CHIP_ICONS = {
+  All: LayoutGrid,
+  Hospitals: Stethoscope,
+  Banks: Landmark,
+  Restaurants: Utensils,
+  'College Offices': GraduationCap,
+};
 
 const CATEGORY_ICONS = {
   Hospitals: Stethoscope,
@@ -42,6 +52,36 @@ function getPredictionBadgeStyle(minutes) {
     return 'bg-amber-50 text-amber-700 border-amber-200';
   }
   return 'bg-rose-50 text-rose-700 border-rose-200';
+}
+
+function getTone(minutes) {
+  if (minutes <= 9) return { color: '#10b981', bar: 'from-emerald-400 to-emerald-600' };
+  if (minutes <= 18) return { color: '#f59e0b', bar: 'from-amber-400 to-orange-500' };
+  return { color: '#ef4444', bar: 'from-rose-400 to-red-600' };
+}
+
+// Circular gauge: fills up to 30 min
+function WaitGauge({ minutes, color }) {
+  const r = 20;
+  const c = 2 * Math.PI * r;
+  const pct = Math.min(minutes / 30, 1);
+  return (
+    <div className="relative h-14 w-14 shrink-0">
+      <svg viewBox="0 0 50 50" className="h-14 w-14 -rotate-90">
+        <circle cx="25" cy="25" r={r} fill="none" stroke="#e2e8f0" strokeWidth="5" />
+        <circle
+          cx="25" cy="25" r={r} fill="none" stroke={color} strokeWidth="5"
+          strokeLinecap="round" strokeDasharray={c}
+          strokeDashoffset={c * (1 - pct)}
+          style={{ transition: 'stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)' }}
+        />
+      </svg>
+      <span className="absolute inset-0 flex flex-col items-center justify-center text-[13px] font-bold leading-none text-slate-900">
+        {minutes}
+        <span className="text-[8px] font-medium text-slate-400">min</span>
+      </span>
+    </div>
+  );
 }
 
 export function LandingPage() {
@@ -86,9 +126,13 @@ export function LandingPage() {
   return (
     <div className="space-y-10 pb-8">
       {/* Hero Section */}
-      <section className="mx-auto max-w-4xl pt-4 text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-          Skip the Wait. Arrive Right on Time.
+      <section className="animate-fade-up relative mx-auto max-w-4xl pt-4 text-center">
+        <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/80 px-3.5 py-1 text-xs font-semibold text-indigo-700 shadow-sm">
+          <Sparkles className="h-3.5 w-3.5" />
+          AI-powered queue prediction
+        </div>
+        <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">
+          Skip the Wait. <span className="text-gradient">Arrive Right on Time.</span>
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600 sm:text-lg">
           AI-powered arrival-time queue predictions for hospitals, banks,
@@ -96,7 +140,7 @@ export function LandingPage() {
         </p>
 
         {/* Prominent Search Bar */}
-        <div className="mx-auto mt-8 flex max-w-3xl flex-col gap-2 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-lg shadow-indigo-950/5 sm:flex-row sm:items-center sm:rounded-full sm:px-3 sm:py-2">
+        <div className="mx-auto mt-8 flex max-w-3xl flex-col gap-2 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-xl shadow-indigo-500/10 ring-0 transition-shadow focus-within:shadow-2xl focus-within:shadow-indigo-500/20 focus-within:ring-2 focus-within:ring-indigo-300 sm:flex-row sm:items-center sm:rounded-full sm:px-3 sm:py-2">
           <div className="flex flex-1 items-center gap-2.5 px-2">
             <Search className="h-4 w-4 shrink-0 text-slate-400" />
             <input
@@ -140,17 +184,19 @@ export function LandingPage() {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
+            const ChipIcon = CHIP_ICONS[cat] || LayoutGrid;
             return (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200 active:scale-95 ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700'
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30 scale-105'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-indigo-300 hover:text-indigo-700'
                 }`}
               >
+                <ChipIcon className="h-3.5 w-3.5" />
                 {cat}
               </button>
             );
@@ -160,12 +206,27 @@ export function LandingPage() {
 
       {/* Venue Discovery Cards */}
       <section>
+        {!loading && venues.length > 0 ? (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
+            <span className="inline-flex items-center gap-2 font-medium text-slate-700">
+              <span className="relative flex h-2 w-2">
+                <span
+                  className="absolute inset-0 rounded-full bg-emerald-500"
+                  style={{ animation: 'ping-ring 1.6s ease-out infinite' }}
+                />
+                <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              {venues.length} venue{venues.length === 1 ? '' : 's'} with live predictions
+            </span>
+            <span>Hover a card to explore</span>
+          </div>
+        ) : null}
         {loading ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white/80 p-6"
+                className="shimmer h-64 rounded-2xl border border-indigo-100"
               />
             ))}
           </div>
@@ -180,21 +241,26 @@ export function LandingPage() {
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {venues.map((venue) => {
+            {venues.map((venue, index) => {
               const Icon = CATEGORY_ICONS[venue.category] || Building2;
               const predStyle = getPredictionBadgeStyle(
                 venue.predictedAtArrivalMinutes
               );
+              const tone = getTone(venue.predictedAtArrivalMinutes);
 
               return (
-                <article
+                <SpotlightCard
+                  as="article"
                   key={venue._id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                  style={{ '--i': index }}
+                  className="animate-fade-up stagger hover-lift group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm"
                 >
+                  <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${tone.bar}`} />
+                  <div className="pattern-dots pointer-events-none absolute -right-8 -top-8 h-32 w-32 opacity-50 [mask-image:radial-gradient(circle,#000,transparent_70%)]" />
                   <div className="space-y-4">
                     {/* Card Header */}
                     <div className="flex items-start gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-indigo-600">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/25 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
                         <Icon className="h-5 w-5" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -215,6 +281,10 @@ export function LandingPage() {
                           ) : null}
                         </div>
                       </div>
+                      <WaitGauge
+                        minutes={venue.predictedAtArrivalMinutes}
+                        color={tone.color}
+                      />
                     </div>
 
                     {/* Current Wait vs Predicted Wait at Arrival */}
@@ -237,12 +307,26 @@ export function LandingPage() {
                     </div>
 
                     {/* Counters + Sparkline + Best Time */}
-                    <div className="grid grid-cols-2 items-center gap-3 rounded-xl bg-slate-50/80 p-3">
+                    <div className="grid grid-cols-2 items-center gap-3 rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50 to-indigo-50/50 p-3">
                       <div className="space-y-1">
                         <p className="text-xs font-semibold text-slate-800">
                           {venue.activeCounters}/{venue.totalCounters} Counters
                           Open
                         </p>
+                        <div className="flex gap-1" aria-hidden>
+                          {Array.from({
+                            length: Math.min(venue.totalCounters || 0, 10),
+                          }).map((_, n) => (
+                            <span
+                              key={n}
+                              className={`h-1.5 w-4 rounded-full transition-colors ${
+                                n < venue.activeCounters
+                                  ? 'bg-emerald-500'
+                                  : 'bg-slate-200'
+                              }`}
+                            />
+                          ))}
+                        </div>
                         {venue.bestTimeToVisit ? (
                           <p className="text-[11px] text-slate-500">
                             Best Visit:{' '}
@@ -255,21 +339,23 @@ export function LandingPage() {
 
                       <div className="h-12 w-full">
                         <ResponsiveContainer width="100%" height="100%">
-                          <LineChart data={venue.crowdTrend || []}>
-                            <Line
+                          <AreaChart data={venue.crowdTrend || []}>
+                            <defs>
+                              <linearGradient id={`g-${venue._id}`} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor={tone.color} stopOpacity={0.45} />
+                                <stop offset="100%" stopColor={tone.color} stopOpacity={0} />
+                              </linearGradient>
+                            </defs>
+                            <Area
                               type="monotone"
                               dataKey="wait"
-                              stroke={
-                                venue.predictedAtArrivalMinutes <= 9
-                                  ? '#10b981'
-                                  : venue.predictedAtArrivalMinutes <= 18
-                                    ? '#f59e0b'
-                                    : '#ef4444'
-                              }
+                              stroke={tone.color}
                               strokeWidth={2}
+                              fill={`url(#g-${venue._id})`}
                               dot={false}
+                              isAnimationActive
                             />
-                          </LineChart>
+                          </AreaChart>
                         </ResponsiveContainer>
                       </div>
                     </div>
@@ -281,7 +367,7 @@ export function LandingPage() {
                   >
                     Book Virtual Token
                   </Button>
-                </article>
+                </SpotlightCard>
               );
             })}
           </div>

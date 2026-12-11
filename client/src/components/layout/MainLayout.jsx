@@ -24,14 +24,18 @@ export function MainLayout() {
   const closeAuth = () => setAuthState({ open: false, mode: 'login' });
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-br from-[#F7F8FD] via-[#F2F5FF] to-[#F4F0FC] text-slate-900">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-[#F7F8FD] via-[#F2F5FF] to-[#F4F0FC] text-slate-900">
+      {/* Decorative background */}
+      <div className="pattern-grid pointer-events-none absolute inset-0 mask-fade-b" />
+      <div className="animate-float pointer-events-none absolute -left-24 top-20 h-80 w-80 rounded-full bg-indigo-300/30 blur-3xl" />
+      <div className="animate-float pointer-events-none absolute -right-24 top-96 h-96 w-96 rounded-full bg-violet-300/30 blur-3xl [animation-delay:3s]" />
       <Navbar
         socketConnected={systemStatus.socketConnected}
         onOpenBooking={openBooking}
         onOpenAuth={openAuth}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <Outlet
           context={{
             ...systemStatus,
@@ -41,7 +45,7 @@ export function MainLayout() {
         />
       </main>
 
-      <footer className="border-t border-slate-200/70 bg-white/60 py-5 text-center text-xs text-slate-500">
+      <footer className="glass relative border-t border-slate-200/70 py-5 text-center text-xs font-medium text-slate-500">
         Real-Time AI Forecasts &bull; Virtual Token Booking &bull; Smart Turn
         Alerts
       </footer>

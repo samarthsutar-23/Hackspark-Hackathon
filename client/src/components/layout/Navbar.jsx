@@ -86,7 +86,7 @@ export function Navbar({ socketConnected, onOpenBooking, onOpenAuth }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 shadow-sm shadow-indigo-950/5 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           <button
@@ -99,9 +99,19 @@ export function Navbar({ socketConnected, onOpenBooking, onOpenAuth }) {
           </button>
 
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
-              <Clock className="h-5 w-5" />
-            </div>
+<svg viewBox="0 0 64 64" className="h-9 w-9 drop-shadow-md transition-transform duration-300 hover:rotate-12 hover:scale-110">
+  <defs>
+    <linearGradient id="qsLogo" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stopColor="#4f46e5" />
+      <stop offset="1" stopColor="#7c3aed" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#qsLogo)" />
+  <rect x="14" y="24" width="9" height="26" rx="4.5" fill="#fff" />
+  <rect x="27" y="32" width="9" height="18" rx="4.5" fill="#fff" fillOpacity=".8" />
+  <rect x="40" y="40" width="9" height="10" rx="4.5" fill="#fff" fillOpacity=".6" />
+  <path d="M46 9l2.2 6.3L54.5 17.5l-6.3 2.2L46 26l-2.2-6.3L37.5 17.5l6.3-2.2z" fill="#fde68a" />
+</svg>
             <span className="text-base font-bold tracking-tight text-slate-900">
               QueueSense <span className="text-indigo-600">AI</span>
             </span>
@@ -115,10 +125,10 @@ export function Navbar({ socketConnected, onOpenBooking, onOpenAuth }) {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                `rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
+                    : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
                 }`
               }
             >
@@ -135,11 +145,19 @@ export function Navbar({ socketConnected, onOpenBooking, onOpenAuth }) {
                 : 'border-slate-200 bg-slate-50 text-slate-500'
             }`}
           >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                socketConnected ? 'bg-emerald-500' : 'bg-slate-400'
-              }`}
-            />
+            <span className="relative flex h-2 w-2">
+              {socketConnected ? (
+                <span
+                  className="absolute inset-0 rounded-full bg-emerald-500"
+                  style={{ animation: 'ping-ring 1.6s ease-out infinite' }}
+                />
+              ) : null}
+              <span
+                className={`relative h-2 w-2 rounded-full ${
+                  socketConnected ? 'bg-emerald-500' : 'bg-slate-400'
+                }`}
+              />
+            </span>
             {socketConnected ? 'Live Sync' : 'Connecting'}
           </span>
 
@@ -159,7 +177,7 @@ export function Navbar({ socketConnected, onOpenBooking, onOpenAuth }) {
             </button>
 
             {notifOpen ? (
-              <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+              <div className="animate-pop-in absolute right-0 mt-2 w-80 origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-indigo-500/15">
                 <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                   <span className="text-xs font-semibold text-slate-900">
                     Smart Notifications
