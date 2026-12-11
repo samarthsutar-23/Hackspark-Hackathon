@@ -1,0 +1,56 @@
+{
+  "model_version": "v20261211175943",
+  "selected_model": "GradientBoostingRegressor",
+  "metrics": {
+    "mae": 0.812,
+    "rmse": 1.182,
+    "r2": 0.9876,
+    "residual_std": 1.179
+  },
+  "model_comparisons": [
+    {
+      "model_name": "RandomForestRegressor",
+      "mae": 0.924,
+      "rmse": 1.47,
+      "r2": 0.9808
+    },
+    {
+      "model_name": "GradientBoostingRegressor",
+      "mae": 0.812,
+      "rmse": 1.182,
+      "r2": 0.9876
+    },
+    {
+      "model_name": "XGBRegressor",
+      "mae": 0.842,
+      "rmse": 1.287,
+      "r2": 0.9853
+    }
+  ],
+  "trained_at": "2026-12-11T17:59:43.078532+00:00",
+  "total_samples": 3500,
+  "train_samples": 2800,
+  "test_samples": 700,
+  "real_samples": 0,
+  "is_synthetic_dataset": true,
+  "features": [
+    "people_ahead",
+    "avg_service_time",
+    "active_counters",
+    "historical_service_duration",
+    "current_queue_length",
+    "hour_of_day",
+    "day_of_week",
+    "historical_crowd_factor",
+    "hour_sin",
+    "hour_cos",
+    "is_weekend",
+    "is_peak_hour",
+    "effective_service_time",
+    "theoretical_wait",
+    "queue_pressure",
+    "venue_category",
+    "operational_status"
+  ],
+  "residual_std": 1.179
+}
